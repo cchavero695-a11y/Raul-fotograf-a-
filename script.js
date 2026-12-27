@@ -36,6 +36,42 @@
   if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp'; }
   if (CONFIG.instagram) { ig.href = 'https://instagram.com/' + CONFIG.instagram; ig.target = '_blank'; ig.textContent = 'Instagram @' + CONFIG.instagram; }
 
+  /* Hora local en la barra, como en tu referencia */
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    try { clock.textContent = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date()); }
+    catch (e) { clock.textContent = ''; }
+  };
+  tick(); setInterval(tick, 30000);
+
+  /* Menú */
+  const menuBtn = document.getElementById('menuBtn');
+  const menu = document.getElementById('menu');
+  const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); };
+  menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+  menu.addEventListener('click', ev => { if (ev.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  /* Mosaico: al bajar, las fotos avanzan de costado */
+  const mosaic = document.getElementById('mosaico');
+  const track = document.getElementById('track');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  const moveTrack = () => {
+    ticking = false;
+    if (still.matches) { track.style.transform = ''; return; }
+    const r = mosaic.getBoundingClientRect();
+    const total = mosaic.offsetHeight - window.innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / (total || 1)));
+    const dist = track.scrollWidth - window.innerWidth;
+    track.style.transform = 'translateX(' + (-p * Math.max(0, dist)) + 'px)';
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(moveTrack); } };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  still.addEventListener?.('change', moveTrack);
+  moveTrack();
+
   /* Animación: los bloques aparecen al bajar */
   const items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {

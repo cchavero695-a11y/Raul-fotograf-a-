@@ -14,23 +14,35 @@
 
 <header class="top">
   <a class="brand" href="#inicio">Raúl Rivera</a>
-  <span class="place">Basado en: <b>[Ciudad]</b></span>
-  <nav>
-    <a href="#elegir">Servicios</a>
-    <a href="#galeria">Galería</a>
-    <a href="#contacto">Contacto</a>
-    <a class="pill dark menu" href="#contacto">Menú
+  <span class="place">[Ciudad], AR <span class="clock" id="clock"></span></span>
+  <div class="right">
+    <button class="pill dark menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menú
       <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 2h14M5 8h10"/></svg>
-    </a>
-  </nav>
+    </button>
+  </div>
 </header>
+
+<nav class="menu-panel" id="menu" hidden>
+  <a href="#inicio">Inicio</a>
+  <a href="#elegir">Servicios</a>
+  <a href="#mosaico">Historias</a>
+  <a href="#galeria">Galería</a>
+  <a href="#contacto">Contacto</a>
+</nav>
+
 
 <section class="hero" id="inicio">
   <h1 class="name"><span>Raúl</span><span>Rivera</span></h1>
-  <div class="portrait" role="img" aria-label="Lugar para el retrato de Raúl"><span>Foto de Raúl</span></div>
+  <div class="portrait" role="img" aria-label="Lugar para el retrato de Raúl"><div class="pimg"><span>Foto de Raúl</span></div></div>
   <p class="intro">Fotógrafo de bodas y eventos en [Ciudad]. Fotos naturales para parejas y familias que quieren guardar cada detalle de su día.</p>
   <blockquote class="quote">“[Una frase de Raúl sobre cómo trabaja en cada evento]”</blockquote>
-  <div class="labels"><span>Bodas</span><span>Pre-boda</span><span>Pedidas de mano</span></div>
+  <div class="labels">
+    <span>Bodas</span><span>Pre-boda</span><span>Pedidas de mano</span>
+    <div class="hbtns">
+      <a class="pill light" href="#galeria">Galería</a>
+      <a class="pill dark" href="#contacto">Escribime</a>
+    </div>
+  </div>
 </section>
 
 <section class="choose reveal" id="elegir">
@@ -38,11 +50,25 @@
   <div class="picker">
     <div class="current" id="current" aria-live="polite">Bodas</div>
     <a class="go" id="go" href="#contacto" aria-label="Escribir a Raúl por WhatsApp sobre este evento">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5l5 3.5-5 3.5z" fill="currentColor"/></svg>
     </a>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Tipo de evento"></div>
   <p class="hint">Elegí el evento y escribile a Raúl por WhatsApp.</p>
+</section>
+
+<section class="mosaic" id="mosaico" aria-label="Historias">
+  <div class="stick">
+    <div class="track" id="track">
+      <div class="m-intro"><span class="m-kicker">Historias</span><h2>Raúl<br>Rivera</h2><p>Bajá para recorrer algunos momentos.</p></div>
+      <div class="m-col"><figure class="ph t"><span>Foto</span></figure><figure class="ph s"><span>Foto</span></figure></div>
+      <div class="m-col"><figure class="ph s"><span>Foto</span></figure><figure class="ph t"><span>Foto</span></figure></div>
+      <div class="m-col"><figure class="ph t"><span>Foto</span></figure><figure class="ph s"><span>Foto</span></figure></div>
+      <div class="m-big"><figure class="ph"><span>Foto destacada</span></figure><p class="m-word">Bodas <em>/26</em></p></div>
+      <div class="m-col"><figure class="ph s"><span>Foto</span></figure><figure class="ph t"><span>Foto</span></figure></div>
+      <div class="m-end"><p class="m-word">Pre-boda<br>Pedidas<br>de mano</p></div>
+    </div>
+  </div>
 </section>
 
 <div class="marquee" aria-hidden="true">
@@ -52,7 +78,13 @@
 
 <section class="gallery" id="galeria">
   <div class="card">
-    <span class="tag reveal">Historias</span>
+    <div class="gbar">
+      <span class="gname">Raúl Rivera</span>
+      <span class="gplace">Basado en: <b>[Ciudad]</b></span>
+      <span class="glinks"><a href="#inicio">Inicio</a><a href="#elegir">Servicios</a><a href="#galeria">Galería</a><a href="#contacto">Contacto</a></span>
+      <svg class="gicon" width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 2h28M7 8h22M13 14h16"/></svg>
+    </div>
+    <span class="tag reveal">Nuestras historias</span>
     <div class="ghead reveal">
       <h2>Galería</h2>
       <p>Momentos de bodas, pre-bodas y pedidas de mano en [Ciudad].</p>
