@@ -83,3 +83,83 @@
     items.forEach(el => el.classList.add('in'));
   }
 }
+
+/* Galería en bucle
+   - Cada cuadro se agranda, reproduce su video completo y le pasa el turno al siguiente.
+   - Cuando termina el último, vuelve al primero.
+   - Si el cursor o el dedo se posa de lleno sobre otro cuadro, salta a ese cuadro.
+     No reacciona a roces: hay que entrar a la zona central del cuadro (no el borde)
+     y quedarse ahí un instante.
+   - Si el cursor queda quieto encima de un cuadro y su video termina, igual sigue al siguiente. */
+(() => {
+  const loop = document.getElementById('loop');
+  if (!loop) return;
+  const tiles = [...loop.querySelectorAll('.tile')];
+  const BORDE = 0.2;      // 20% de cada lado del cuadro no cuenta como toque
+  const ESPERA_MOUSE = 220; // ms que el cursor tiene que quedarse en la zona central
+  const ESPERA_DEDO = 160;  // ms para el dedo
+  let actual = -1, raf = 0, visible = true;
+  let bloqueado = -1;     // cuadro que no se puede volver a activar hasta que el puntero salga de él
+  let candidato = -1, timer = 0;
+
+  function activar(i) {
+    clearTimeout(timer); candidato = -1;
+    if (actual >= 0 && actual !== i) {
+      const prev = tiles[actual], pv = prev.querySelector('video');
+      prev.classList.remove('on'); prev.parentElement.classList.remove('on');
+      pv.pause(); pv.onended = null;
+      setTimeout(() => { if (!prev.classList.contains('on')) pv.currentTime = 0; }, 900);
+    }
+    actual = i;
+    const t = tiles[i], v = t.querySelector('video'), bar = t.querySelector('.bar i');
+    t.classList.add('on'); t.parentElement.classList.add('on');
+    v.preload = 'auto';
+    v.currentTime = 0;
+    if (visible) v.play().catch(() => {});
+    cancelAnimationFrame(raf);
+    const pintar = () => { bar.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; raf = requestAnimationFrame(pintar); };
+    pintar();
+    v.onended = () => {
+      bloqueado = i; // si el cursor sigue encima, no lo reactivamos: el bucle avanza
+      activar((i + 1) % tiles.length);
+    };
+  }
+
+  // Devuelve el cuadro si el punto está en su zona central; -1 si está en el borde o afuera.
+  function cuadroCentral(x, y) {
+    for (let i = 0; i < tiles.length; i++) {
+      const r = tiles[i].getBoundingClientRect();
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const mx = r.width * BORDE, my = r.height * BORDE;
+      const dentro = x > r.left + mx && x < r.right - mx && y > r.top + my && y < r.bottom - my;
+      return { i, dentro };
+    }
+    return { i: -1, dentro: false };
+  }
+
+  function puntero(x, y, espera) {
+    const { i, dentro } = cuadroCentral(x, y);
+    if (i !== bloqueado) bloqueado = -1;             // salió del cuadro bloqueado
+    if (i < 0 || !dentro || i === actual || i === bloqueado) { if (i !== candidato) { clearTimeout(timer); candidato = -1; } return; }
+    if (i === candidato) return;                     // ya está esperando para este cuadro
+    clearTimeout(timer); candidato = i;
+    timer = setTimeout(() => { if (candidato === i) activar(i); }, espera);
+  }
+
+  loop.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') puntero(e.clientX, e.clientY, ESPERA_MOUSE); });
+  loop.addEventListener('pointerleave', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
+  loop.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
+  loop.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
+  loop.addEventListener('touchend', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
+  loop.addEventListener('click', e => { const { i, dentro } = cuadroCentral(e.clientX, e.clientY); if (i >= 0 && dentro && i !== actual) activar(i); });
+
+  // Solo reproduce mientras la galería se ve en pantalla (ahorra batería y datos).
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      const v = actual >= 0 && tiles[actual].querySelector('video');
+      if (v) visible ? v.play().catch(() => {}) : v.pause();
+    }, { threshold: 0.2 }).observe(loop);
+  }
+  activar(0);
+})();
