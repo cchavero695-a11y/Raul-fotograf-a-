@@ -103,9 +103,9 @@
   const loop = document.getElementById('loop');
   if (!loop) return;
   const tiles = [...loop.querySelectorAll('.tile')];
-  const BORDE = 0.2;      // 20% de cada lado del cuadro no cuenta como toque
-  const ESPERA_MOUSE = 220; // ms que el cursor tiene que quedarse en la zona central
-  const ESPERA_DEDO = 160;  // ms para el dedo
+  const BORDE = 0.15;     // 15% de cada lado del cuadro no cuenta como toque (evita roces en el borde)
+  const ESPERA_MOUSE = 60;  // ms en la zona central: casi instantáneo, pero ignora el cursor que pasa de largo
+  const ESPERA_DEDO = 0;    // el dedo responde al instante
   let actual = -1, raf = 0, visible = true;
   let bloqueado = -1;     // cuadro que no se puede volver a activar hasta que el puntero salga de él
   let candidato = -1, timer = 0, reserva = 0, vigia = 0;
@@ -171,12 +171,14 @@
 
   loop.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') puntero(e.clientX, e.clientY, ESPERA_MOUSE); });
   loop.addEventListener('pointerleave', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
-  loop.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
+  let toqueEn = 0, actualAntes = -1;
+  loop.addEventListener('touchstart', e => { toqueEn = Date.now(); actualAntes = actual; const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
   loop.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
   loop.addEventListener('touchend', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
   loop.addEventListener('click', e => {
     const { i, dentro } = cuadroCentral(e.clientX, e.clientY);
     if (i < 0) return;
+    if (Date.now() - toqueEn < 800 && actualAntes !== i) { if (i !== actual && dentro) activar(i); return; } // dedo: este toque solo agranda; el siguiente entra
     if (i === actual) { const url = tiles[i].dataset.href; if (url) location.href = url; } // cuadro activo: entra a sus proyectos
     else if (dentro) activar(i);                                                         // otro cuadro: primero se agranda
   });

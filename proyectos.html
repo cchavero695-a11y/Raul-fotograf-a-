@@ -26,14 +26,14 @@
   .head h1{margin:0;font-weight:400;font-size:clamp(40px,4.4vw,72px);letter-spacing:-.025em;line-height:1.05;animation:sube 1s cubic-bezier(.2,.7,.2,1) both .15s}
 
   /* Proyectos: columnas que se llenan con la foto al pasar y se abren a pantalla completa al tocar */
-  .vis{--n:4;--e:cubic-bezier(.65,.05,.25,1);position:relative;height:min(88vh,860px);min-height:560px;margin:0 clamp(12px,2vw,28px) 24px;background:#fff;overflow:hidden;border-radius:4px;user-select:none;-webkit-user-select:none}
+  .vis{--n:4;--e:cubic-bezier(.16,1,.3,1);touch-action:pan-y;position:relative;height:min(88vh,860px);min-height:560px;margin:0 clamp(12px,2vw,28px) 24px;background:#fff;overflow:hidden;border-radius:4px;user-select:none;-webkit-user-select:none}
   .vcols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);z-index:3}
   .vcol{position:relative;border-left:1px solid var(--line);cursor:pointer;transition:border-color .6s}
   .vcol:first-child{border-left:0}
-  .vcol .t{position:absolute;transition:color .9s var(--e),opacity .6s;left:clamp(12px,1.6vw,22px);bottom:clamp(14px,2vw,26px);font-weight:400;font-size:clamp(13px,1.15vw,17px);letter-spacing:.01em;line-height:1.15;text-transform:uppercase}
+  .vcol .t{position:absolute;transition:color .5s var(--e),opacity .4s;left:clamp(12px,1.6vw,22px);bottom:clamp(14px,2vw,26px);font-weight:400;font-size:clamp(13px,1.15vw,17px);letter-spacing:.01em;line-height:1.15;text-transform:uppercase}
   .vstage{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;pointer-events:none}
-  .vph{position:absolute;inset:0;z-index:2;pointer-events:none;transition:clip-path 1.15s var(--e),-webkit-clip-path 1.15s var(--e);will-change:clip-path}
-  .vph img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 1.8s cubic-bezier(.22,1,.36,1)}
+  .vph{position:absolute;inset:0;z-index:2;pointer-events:none;transition:clip-path .85s var(--e),-webkit-clip-path .85s var(--e);will-change:clip-path}
+  .vph img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
   .vph.on img,.vis.open .vph.act img{transform:scale(1)}
   .vtxt{position:absolute;inset:0 0 auto 0;z-index:4;pointer-events:none;display:grid;grid-template-columns:repeat(4,1fr);align-items:start}
   .vtxt>*{pointer-events:none}
@@ -216,15 +216,27 @@
     star.style.left = x + 'px'; star.style.top = y + 'px';
     thumb.style.left = (x + 70) + 'px'; thumb.style.top = (y - 40) + 'px';
     thumb.classList.toggle('show', abierto >= 0 && !e.target.closest('button'));
-    if (e.pointerType !== 'mouse' || abierto >= 0) return;
+    if (e.pointerType === 'touch' || abierto >= 0) return;
     const i = e.target.closest('.vcol') ? indice(e.clientX, e.clientY) : -1;
     if (i !== sobre) { sobre = i; pintar(); }
   });
+  // Dedo: al apoyar o deslizar sobre las columnas, la foto aparece al instante (no hace falta tocar).
+  let sobreAntes = -1, toqueEn = 0;
+  const dedo = (t, inicio) => {
+    if (abierto >= 0 || !t) return;
+    const r = cols.getBoundingClientRect();
+    if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) return;
+    const i = Math.max(0, Math.min(N - 1, indice(t.clientX, t.clientY)));
+    if (inicio) { sobreAntes = sobre; toqueEn = Date.now(); }
+    if (i !== sobre) { sobre = i; pintar(); }
+  };
+  cols.addEventListener('touchstart', e => dedo(e.touches[0], true), { passive: true });
+  cols.addEventListener('touchmove', e => dedo(e.touches[0], false), { passive: true });
   vis.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; if (abierto < 0) { sobre = -1; pintar(); } thumb.classList.remove('show'); });
   cols.addEventListener('click', e => {
     const c = e.target.closest('.vcol'); if (!c) return;
     const i = +c.dataset.i;
-    if (e.pointerType === 'touch' || !matchMedia('(hover:hover)').matches) { if (sobre !== i) { sobre = i; pintar(); return; } } // dedo: primer toque muestra, segundo abre
+    if (Date.now() - toqueEn < 800) { if (sobreAntes !== i) return; } // dedo: si la foto recién apareció con este toque, no se abre todavía; el siguiente toque la abre
     abrir(i);
   });
   cols.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.vcol')) { e.preventDefault(); abrir(+e.target.dataset.i); } });
