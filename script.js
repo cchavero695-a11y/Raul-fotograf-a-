@@ -1,7 +1,7 @@
 {
   /* Datos de Raúl: completar cuando los tengamos */
   const CONFIG = {
-    whatsapp: '526244084738',   // +52 624 408 4738 (código de país, sin espacios)
+    whatsapp: '5493541702514',   // +54 9 3541 702514 (Argentina: los celulares llevan 9 después del 54)
     instagram: ''   // usuario sin @
   };
   const EVENTS = ['Bodas', 'Pre-boda', 'Post boda', 'Pedidas de mano', 'Podcast', 'Otros eventos'];
@@ -41,7 +41,7 @@
   });
   render();
 
-  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp +52 624 408 4738'; }
+  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp +54 3541 702514'; }
   if (CONFIG.instagram) { ig.href = 'https://instagram.com/' + CONFIG.instagram; ig.target = '_blank'; ig.textContent = 'Instagram @' + CONFIG.instagram; }
 
   /* Hora local en la barra, como en tu referencia */
