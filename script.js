@@ -169,7 +169,11 @@
     timer = setTimeout(() => { if (candidato === i) activar(i); }, espera);
   }
 
-  loop.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') puntero(e.clientX, e.clientY, ESPERA_MOUSE); });
+  // Cursor (computadora o trackpad/mouse del iPad): basta con pasarlo por encima, sin presionar.
+  // Un movimiento sin botones apretados siempre es un cursor flotando: un dedo no puede moverse sin tocar.
+  const flotando = e => e.pointerType === 'mouse' || e.pointerType === 'pen' || e.buttons === 0;
+  loop.addEventListener('pointermove', e => { if (flotando(e)) puntero(e.clientX, e.clientY, ESPERA_MOUSE); });
+  loop.addEventListener('mousemove', e => { if (e.buttons === 0) puntero(e.clientX, e.clientY, ESPERA_MOUSE); }); // respaldo para Safari del iPad
   loop.addEventListener('pointerleave', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
   let toqueEn = 0, actualAntes = -1;
   loop.addEventListener('touchstart', e => { toqueEn = Date.now(); actualAntes = actual; const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });

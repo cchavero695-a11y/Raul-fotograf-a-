@@ -216,10 +216,16 @@
     star.style.left = x + 'px'; star.style.top = y + 'px';
     thumb.style.left = (x + 70) + 'px'; thumb.style.top = (y - 40) + 'px';
     thumb.classList.toggle('show', abierto >= 0 && !e.target.closest('button'));
-    if (e.pointerType === 'touch' || abierto >= 0) return;
-    const i = e.target.closest('.vcol') ? indice(e.clientX, e.clientY) : -1;
-    if (i !== sobre) { sobre = i; pintar(); }
+    if ((e.pointerType === 'touch' && e.buttons) || abierto >= 0) return; // el dedo apoyado lo manejan los eventos táctiles
+    flotar(e);
   });
+  // Cursor flotando (también trackpad o mouse del iPad): la foto aparece con solo pasar, sin presionar.
+  function flotar(e) {
+    const i = e.target.closest && e.target.closest('.vcol') ? indice(e.clientX, e.clientY) : -1;
+    if (i !== sobre) { sobre = i; pintar(); }
+  }
+  vis.addEventListener('mousemove', e => { if (abierto < 0 && e.buttons === 0) flotar(e); }); // respaldo para Safari del iPad
+  vis.addEventListener('mouseleave', () => { if (abierto < 0 && Date.now() - toqueEn > 800) { sobre = -1; pintar(); } });
   // Dedo: al apoyar o deslizar sobre las columnas, la foto aparece al instante (no hace falta tocar).
   let sobreAntes = -1, toqueEn = 0;
   const dedo = (t, inicio) => {
