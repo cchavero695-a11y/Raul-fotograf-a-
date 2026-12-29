@@ -1,8 +1,8 @@
 {
   /* Datos de Raúl: completar cuando los tengamos */
   const CONFIG = {
-    whatsapp: '5493541702514',   // +54 9 3541 702514 (Argentina: los celulares llevan 9 después del 54)
-    instagram: ''   // usuario sin @
+    whatsapp: '526244084738',    // +52 624 408 4738 (México)
+    instagram: 'bajasunshots'   // usuario sin @
   };
   const EVENTS = ['Bodas', 'Pre-boda', 'Post boda', 'Pedidas de mano', 'Podcast', 'Otros eventos'];
 
@@ -41,7 +41,7 @@
   });
   render();
 
-  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp +54 3541 702514'; }
+  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp +52 624 408 4738'; }
   if (CONFIG.instagram) { ig.href = 'https://instagram.com/' + CONFIG.instagram; ig.target = '_blank'; ig.textContent = 'Instagram @' + CONFIG.instagram; }
 
   /* Hora local en la barra, como en tu referencia */
@@ -73,6 +73,7 @@
     const p = Math.min(1, Math.max(0, -r.top / (total || 1)));
     const dist = track.scrollWidth - window.innerWidth;
     track.style.transform = 'translateX(' + (-p * Math.max(0, dist)) + 'px)';
+    track.dataset.x = p * Math.max(0, dist);
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(moveTrack); } };
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -218,4 +219,24 @@
     b.classList.remove('sale'); void b.offsetWidth; b.classList.add('on');
     setTimeout(() => a.classList.remove('sale'), 900);
   }, 2200);
+})();
+
+/* Títulos que flotan: al bajar se mueven más lento que el resto, como si estuvieran por fuera de la composición.
+   data-flota = cuánto se desplaza en vertical; data-flota-x = cuánto se queda atrás en la parte de fotos que corre de costado. */
+(() => {
+  const els = [...document.querySelectorAll('[data-flota],[data-flota-x]')].map(el => ({ el, k: +el.dataset.flota || 0, kx: +el.dataset.flotaX || 0, y: 0, x: 0 }));
+  const track = document.getElementById('track');
+  if (!els.length) return;
+  const paso = () => {
+    const vh = innerHeight;
+    for (const o of els) {
+      let ty = 0, tx = 0;
+      if (o.k) { const r = o.el.getBoundingClientRect(); const c = r.top - o.y + r.height / 2; ty = (vh / 2 - c) * o.k; }
+      if (o.kx && track) tx = (+track.dataset.x || 0) * o.kx;
+      o.y += (ty - o.y) * .085; o.x += (tx - o.x) * .085;   // se acerca de a poco: movimiento suave, sin saltos
+      o.el.style.transform = 'translate3d(' + o.x.toFixed(2) + 'px,' + o.y.toFixed(2) + 'px,0)';
+    }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
 })();

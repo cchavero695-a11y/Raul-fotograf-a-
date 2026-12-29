@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=202612292011">
+<link rel="stylesheet" href="styles.css?v=202612292114">
 </head>
 <body>
 
@@ -25,7 +25,7 @@
 <nav class="menu-panel" id="menu" hidden>
   <a href="#galeria">Galería</a>
   <a href="#inicio">Sobre Raúl</a>
-  <a href="#elegir">Servicios</a>
+  <a href="#contacto">Servicios</a>
   <a href="#mosaico">Historias</a>
   <a href="#contacto">Contacto</a>
 </nav>
@@ -34,7 +34,7 @@
 <section class="gallery" id="galeria">
   <div class="card">
     <div class="ghead reveal">
-      <div class="gname"><h2>Raúl Rivera</h2><span class="tag">Galería</span></div>
+      <div class="gname"><h2 data-flota=".12">Raúl Rivera</h2><span class="tag">Galería</span></div>
       <p>Estos son proyectos que a lo largo de mi carrera he hecho en distintos lugares de [País].</p>
     </div>
     <!-- Galería en bucle: cada cuadro se agranda, reproduce su video y le pasa el turno al siguiente.
@@ -54,7 +54,7 @@
 </section>
 
 <section class="hero" id="inicio">
-  <h1 class="name"><span>Raúl</span><span>Rivera</span></h1>
+  <h1 class="name" data-flota=".14"><span>Raúl</span><span>Rivera</span></h1>
   <div class="portrait"><div class="pimg foto"><img src="img/raul-inicio.webp?v=2" alt="Raúl Rivera, fotógrafo" width="640" height="853" fetchpriority="high"></div></div>
   <p class="intro">Fotógrafo de bodas y eventos en [Ciudad]. Fotos naturales para parejas y familias que quieren guardar cada detalle de su día.</p>
   <blockquote class="quote">“[Una frase de Raúl sobre cómo trabaja en cada evento]”</blockquote>
@@ -70,7 +70,7 @@
 <section class="mosaic" id="mosaico" aria-label="Historias">
   <div class="stick">
     <div class="track" id="track">
-      <div class="m-intro"><h2 aria-label="¿Cómo elegimos? Lugar, hora, tiempo">¿Cómo elegimos?<span class="rota" id="rota" aria-hidden="true"><b class="on">Lugar</b><b>Hora</b><b>Tiempo</b></span></h2><p>Bajá para recorrer algunos momentos.</p></div>
+      <div class="m-intro" data-flota-x=".32"><h2 aria-label="¿Cómo elegimos? Lugar, hora, tiempo">¿Cómo elegimos?<span class="rota" id="rota" aria-hidden="true"><b class="on">Lugar</b><b>Hora</b><b>Tiempo</b></span></h2><p class="m-frase">“Creo que lo importante de lo poco que tenés…<br>es cómo lo aprovechás”</p></div>
       <div class="m-col"><figure class="ph t cort"><video muted loop playsinline autoplay preload="metadata" poster="videos/p2.jpg?v=2"><source src="videos/p2.mp4?v=2" type="video/mp4"><source src="videos/p2.webm?v=2" type="video/webm"></video></figure><figure class="ph s cort"><img src="img/proyectos/foto1.webp" alt="" loading="lazy" style="object-position:50% 22%"></figure></div>
       <div class="m-col"><figure class="ph s cort"><video muted loop playsinline autoplay preload="metadata" poster="videos/p3.jpg"><source src="videos/p3.mp4" type="video/mp4"><source src="videos/p3.webm" type="video/webm"></video></figure><figure class="ph t cort"><img src="img/proyectos/foto2.webp" alt="" loading="lazy" style="object-position:50% 24%"></figure></div>
       <div class="m-col"><figure class="ph t cort"><video muted loop playsinline autoplay preload="metadata" poster="videos/p4.jpg?v=2"><source src="videos/p4.mp4?v=2" type="video/mp4"><source src="videos/p4.webm?v=2" type="video/webm"></video></figure><figure class="ph s cort"><video muted loop playsinline autoplay preload="metadata" poster="videos/p1.jpg?v=2"><source src="videos/p1.mp4?v=2" type="video/mp4"><source src="videos/p1.webm?v=2" type="video/webm"></video></figure></div>
@@ -88,8 +88,8 @@
 
 
 
-<section class="choose reveal" id="elegir">
-  <h2>Elige lo que quieres tomar</h2>
+<section class="choose reveal" id="contacto">
+  <h2 data-flota=".12">Contame de tu evento.</h2>
   <div class="picker">
     <input class="current" id="current" type="text" value="Bodas" placeholder="Escribí qué evento querés" aria-label="Qué evento querés" autocomplete="off" enterkeyhint="send">
     <a class="go" id="go" href="#contacto" aria-label="Escribir a Raúl por WhatsApp sobre este evento">
@@ -98,13 +98,9 @@
   </div>
   <div class="chips" id="chips" role="group" aria-label="Tipo de evento"></div>
   <p class="hint">Elegí el evento o escribilo vos, y mandáselo a Raúl por WhatsApp.</p>
-</section>
-
-<section class="contact reveal" id="contacto">
-  <h2>Contame<br>de tu evento.</h2>
   <div class="btns">
-    <a class="pill dark" id="wa" href="#contacto">WhatsApp +54 3541 702514</a>
-    <a class="pill light" id="ig" href="#contacto">Instagram [@usuario]</a>
+    <a class="pill dark" id="wa" href="#contacto">WhatsApp +52 624 408 4738</a>
+    <a class="pill light" id="ig" href="#contacto">Instagram @bajasunshots</a>
   </div>
   <dl class="facts">
     <div><dt>Zona</dt><dd>[Ciudad y alrededores]</dd></div>
@@ -112,11 +108,12 @@
   </dl>
 </section>
 
+
 <footer>
   <span>© Raúl Rivera</span>
   <span>Fotografía de eventos · [Ciudad]</span>
 </footer>
 
-<script src="script.js?v=202612292011"></script>
+<script src="script.js?v=202612292114"></script>
 </body>
 </html>
