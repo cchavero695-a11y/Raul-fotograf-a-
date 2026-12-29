@@ -207,3 +207,15 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { abrir(e.target); io.unobserve(e.target); } }), { threshold: 0.15 });
   grupos.forEach(g => io.observe(g));
 })();
+
+/* ¿Cómo elegimos?: Lugar → Hora → Tiempo, en bucle */
+(() => {
+  const r = document.getElementById('rota'); if (!r) return;
+  const ws = [...r.children]; let k = 0;
+  setInterval(() => {
+    const a = ws[k]; k = (k + 1) % ws.length; const b = ws[k];
+    a.classList.remove('on'); a.classList.add('sale');
+    b.classList.remove('sale'); void b.offsetWidth; b.classList.add('on');
+    setTimeout(() => a.classList.remove('sale'), 900);
+  }, 2200);
+})();
