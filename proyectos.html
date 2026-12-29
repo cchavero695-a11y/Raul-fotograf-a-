@@ -131,16 +131,16 @@
   const P = (persona, lugar) => ({ persona, lugar, desc: 'Sesión de ' + persona + ' en ' + lugar + '. [Breve descripción: la fecha y lo que se vivió ese día.]' });
   const APARTADOS = {
     'bodas':           { titulo: 'Bodas',           proyectos: [P('Ana y Luis', 'Los Cabos'), P('Sofía y Martín', 'San José del Cabo'), P('Valeria y Diego', 'Todos Santos'), P('Camila y Andrés', 'La Paz')] },
-    'pre-boda':        { titulo: 'Indumentaria',      portada: 'img/portada-indumentaria.webp', pos: '50% 45%', proyectos: [P('Lucía y Tomás', 'Playa El Médano'), P('Paula y Nicolás', 'El Arco'), P('Julieta y Bruno', 'Cerritos'), P('Mía y Santiago', 'Cabo Pulmo')] },
+    'pre-boda':        { titulo: 'Indumentaria',      portada: 'img/portada-pre-boda.webp', proyectos: [P('Lucía y Tomás', 'Playa El Médano'), P('Paula y Nicolás', 'El Arco'), P('Julieta y Bruno', 'Cerritos'), P('Mía y Santiago', 'Cabo Pulmo')] },
     'post-boda':       { titulo: 'Marca personal',      portada: 'img/portada-post-boda.webp', proyectos: [P('Renata y Joaquín', 'Playa del Amor'), P('Elena y Pablo', 'Todos Santos'), P('Clara y Mateo', 'Pescadero'), P('Inés y Rodrigo', 'Balandra')] },
     'pedidas-de-mano': { titulo: 'Pedidas de mano', portada: 'img/portada-pedidas.webp', proyectos: [P('Martina y Facundo', 'Playa Santa María'), P('Abril y Lucas', 'Chileno Bay'), P('Emma y Gonzalo', 'Cabo San Lucas'), P('Olivia y Franco', 'Palmilla')] },
-    'podcast':         { titulo: 'Podcast',         portada: 'img/portada-podcast2.webp', pos: '50% 18%', proyectos: [P('Carlos Méndez', 'Estudio Cabo'), P('Laura Ríos', 'La Paz'), P('Diego Torres', 'San José del Cabo'), P('Marina Vega', 'Estudio Pacífico')] },
+    'podcast':         { titulo: 'Podcast',         portada: 'img/portada-podcast.webp', proyectos: [P('Carlos Méndez', 'Estudio Cabo'), P('Laura Ríos', 'La Paz'), P('Diego Torres', 'San José del Cabo'), P('Marina Vega', 'Estudio Pacífico')] },
     'otros-eventos':   { titulo: 'Otros eventos',   proyectos: [P('Familia Herrera', 'Todos Santos'), P('Graduación 2026', 'La Paz'), P('Cumpleaños de Sofi', 'Cabo San Lucas'), P('Evento Marea', 'El Médano')] }
   };
   const clave = new URLSearchParams(location.search).get('c') || 'bodas';
   const ap = APARTADOS[clave] || APARTADOS['bodas'];
   // Foto de arriba: cada apartado puede tener la suya (campo "portada"); si no tiene, usa la general.
-  if (ap.portada) { const im = document.querySelector('.banner img'); im.src = ap.portada; if (ap.pos) im.style.objectPosition = ap.pos; }
+  if (ap.portada) document.querySelector('.banner img').src = ap.portada;
   const proyectos = ap.proyectos;
   document.getElementById('titulo').textContent = ap.titulo;
     document.title = ap.titulo + ' · Raúl Rivera';
