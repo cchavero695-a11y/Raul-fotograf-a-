@@ -1,10 +1,10 @@
 {
   /* Datos de Raúl: completar cuando los tengamos */
   const CONFIG = {
-    whatsapp: '',   // número con código de país, sin espacios. Ej: 549351XXXXXXX
+    whatsapp: '526244084738',   // +52 624 408 4738 (código de país, sin espacios)
     instagram: ''   // usuario sin @
   };
-  const EVENTS = ['Bodas', 'Pre-boda', 'Pedidas de mano', '[Evento 4]', 'Otros eventos'];
+  const EVENTS = ['Bodas', 'Pre-boda', 'Post boda', 'Pedidas de mano', 'Podcast', 'Otros eventos'];
 
   document.documentElement.classList.add('js');
 
@@ -21,10 +21,18 @@
   function render() {
     chips.innerHTML = EVENTS.map(e =>
       '<button type="button" aria-pressed="' + (e === picked) + '">' + e + '</button>').join('');
-    current.textContent = picked;
-    go.href = waLink('Hola Raúl, quiero fotos para: ' + picked + '.');
-    go.target = number ? '_blank' : '';
+    current.value = picked;
+    actualizarGo();
   }
+  // La barra se puede escribir: el mensaje usa lo que la persona escribió.
+  function actualizarGo() {
+    const txt = current.value.trim();
+    go.href = waLink(txt ? 'Hola Raúl, quiero fotos para: ' + txt + '.' : 'Hola Raúl, quiero consultar por un evento.');
+    go.target = number ? '_blank' : '';
+    chips.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.textContent === txt)));
+  }
+  current.addEventListener('input', actualizarGo);
+  current.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); go.click(); } });
   chips.addEventListener('click', ev => {
     const b = ev.target.closest('button');
     if (!b) return;
@@ -33,7 +41,7 @@
   });
   render();
 
-  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp'; }
+  if (number) { wa.href = waLink('Hola Raúl, quiero consultar por un evento.'); wa.target = '_blank'; wa.textContent = 'WhatsApp +52 624 408 4738'; }
   if (CONFIG.instagram) { ig.href = 'https://instagram.com/' + CONFIG.instagram; ig.target = '_blank'; ig.textContent = 'Instagram @' + CONFIG.instagram; }
 
   /* Hora local en la barra, como en tu referencia */
@@ -151,7 +159,12 @@
   loop.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
   loop.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) puntero(t.clientX, t.clientY, ESPERA_DEDO); }, { passive: true });
   loop.addEventListener('touchend', () => { clearTimeout(timer); candidato = -1; bloqueado = -1; });
-  loop.addEventListener('click', e => { const { i, dentro } = cuadroCentral(e.clientX, e.clientY); if (i >= 0 && dentro && i !== actual) activar(i); });
+  loop.addEventListener('click', e => {
+    const { i, dentro } = cuadroCentral(e.clientX, e.clientY);
+    if (i < 0) return;
+    if (i === actual) { const url = tiles[i].dataset.href; if (url) location.href = url; } // cuadro activo: entra a sus proyectos
+    else if (dentro) activar(i);                                                         // otro cuadro: primero se agranda
+  });
 
   // Solo reproduce mientras la galería se ve en pantalla (ahorra batería y datos).
   if ('IntersectionObserver' in window) {

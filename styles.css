@@ -47,7 +47,7 @@ button.pill{border:0;font-family:inherit;cursor:pointer}
 .choose{padding:160px 5vw 120px;display:flex;flex-direction:column;gap:32px;max-width:1240px}
 .choose h2{font-size:clamp(36px,5vw,64px);font-weight:500;letter-spacing:-.03em;line-height:1.02}
 .picker{display:flex;align-items:center;gap:12px}
-.current{min-height:56px;min-width:min(340px,70vw);padding:0 26px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:17px}
+.current{font:inherit;font-size:17px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;min-height:56px;min-width:min(340px,70vw);padding:0 26px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:17px}
 .go{width:56px;height:56px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .25s ease}
 .go:hover{transform:translateX(4px)}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
@@ -111,6 +111,17 @@ button.pill{border:0;font-family:inherit;cursor:pointer}
 .tile .bar{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.25);opacity:0;transition:opacity .4s}
 .tile .bar i{display:block;height:100%;width:0;background:#fff}
 .tile.on .bar{opacity:1}
+/* título centrado de cada proyecto, estilo "EKON STUDIO®" */
+.tile{container-type:inline-size;cursor:pointer}
+.ttl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.28em;margin:0;padding:0 6%;pointer-events:none;
+     font-weight:600;font-size:clamp(10px,6.2cqw,54px);letter-spacing:-.035em;line-height:1;text-transform:uppercase;white-space:nowrap;color:#fff;
+     text-shadow:0 1px 18px rgba(0,0,0,.18);opacity:.75;transition:opacity var(--t) var(--ease)}
+.ttl b{font-weight:600}
+.ttl span{color:rgba(255,255,255,.7)}
+.ttl b span{font-weight:600}
+.tile::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 50%,rgba(0,0,0,.22),transparent 75%);opacity:.8;transition:opacity var(--t)}
+.tile .ttl{z-index:1}
+.tile.on .ttl{opacity:1}
 
 /* contacto */
 .contact{padding:140px 5vw 80px;display:flex;flex-direction:column;gap:40px}
@@ -156,3 +167,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;paddin
   .track{height:70vh;transform:none!important}
   .js .reveal:not(.in){opacity:1;transform:none}
 }
+
+.current:focus{border-color:var(--ink)}
+.labels a{color:inherit;text-decoration:none}
+.labels a:hover{color:var(--mid)}
