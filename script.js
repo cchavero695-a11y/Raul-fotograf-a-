@@ -224,7 +224,8 @@
 /* Títulos que flotan: al bajar se mueven más lento que el resto, como si estuvieran por fuera de la composición.
    data-flota = cuánto se desplaza en vertical; data-flota-x = cuánto se queda atrás en la parte de fotos que corre de costado. */
 (() => {
-  const els = [...document.querySelectorAll('[data-flota],[data-flota-x]')].map(el => ({ el, k: +el.dataset.flota || 0, kx: +el.dataset.flotaX || 0, y: 0, x: 0 }));
+  const els = [...document.querySelectorAll('[data-flota],[data-flota-x]')].map(el => ({ el, k: +el.dataset.flota || 0, kx: +el.dataset.flotaX || 0, max: +el.dataset.flotaMax || 18, y: 0, x: 0 }));
+  const tope = (v, m) => Math.max(-m, Math.min(m, v)); // nunca se aleja más de "max" píxeles de su lugar
   const track = document.getElementById('track');
   if (!els.length) return;
   const paso = () => {
@@ -233,6 +234,7 @@
       let ty = 0, tx = 0;
       if (o.k) { const r = o.el.getBoundingClientRect(); const c = r.top - o.y + r.height / 2; ty = (vh / 2 - c) * o.k; }
       if (o.kx && track) tx = (+track.dataset.x || 0) * o.kx;
+      ty = tope(ty, o.max); tx = tope(tx, o.max);
       o.y += (ty - o.y) * .085; o.x += (tx - o.x) * .085;   // se acerca de a poco: movimiento suave, sin saltos
       o.el.style.transform = 'translate3d(' + o.x.toFixed(2) + 'px,' + o.y.toFixed(2) + 'px,0)';
     }
