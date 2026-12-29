@@ -108,7 +108,8 @@
   const ESPERA_DEDO = 160;  // ms para el dedo
   let actual = -1, raf = 0, visible = true;
   let bloqueado = -1;     // cuadro que no se puede volver a activar hasta que el puntero salga de él
-  let candidato = -1, timer = 0;
+  let candidato = -1, timer = 0, reserva = 0, vigia = 0;
+  const DURACION_SIN_VIDEO = 4000; // ms por cuadro cuando el video no se puede reproducir
 
   function activar(i) {
     clearTimeout(timer); candidato = -1;
@@ -122,15 +123,29 @@
     const t = tiles[i], v = t.querySelector('video'), bar = t.querySelector('.bar i');
     t.classList.add('on'); t.parentElement.classList.add('on');
     v.preload = 'auto';
-    v.currentTime = 0;
-    if (visible) v.play().catch(() => {});
-    cancelAnimationFrame(raf);
-    const pintar = () => { bar.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; raf = requestAnimationFrame(pintar); };
-    pintar();
-    v.onended = () => {
-      bloqueado = i; // si el cursor sigue encima, no lo reactivamos: el bucle avanza
-      activar((i + 1) % tiles.length);
+    try { v.currentTime = 0; } catch (e) {}
+    clearTimeout(reserva);
+    const siguiente = () => { clearTimeout(reserva); if (actual !== i) return; bloqueado = i; activar((i + 1) % tiles.length); };
+    // Plan B: si el navegador no deja reproducir (ahorro de batería, formato), el bucle avanza igual con un reloj.
+    let inicio = performance.now(), sinVideo = false;
+    const usarReloj = () => {
+      if (sinVideo || actual !== i) return;
+      sinVideo = true; inicio = performance.now();
+      clearTimeout(reserva); reserva = setTimeout(siguiente, DURACION_SIN_VIDEO);
     };
+    if (visible) {
+      const pr = v.play();
+      if (pr && pr.catch) pr.catch(usarReloj);
+      clearTimeout(vigia); vigia = setTimeout(() => { if (actual === i && (v.paused || v.currentTime === 0)) usarReloj(); }, 1500);
+    }
+    v.onerror = usarReloj;
+    cancelAnimationFrame(raf);
+    const pintar = () => {
+      const p = sinVideo ? (performance.now() - inicio) / DURACION_SIN_VIDEO : (v.duration ? v.currentTime / v.duration : 0);
+      bar.style.width = Math.min(100, p * 100) + '%'; raf = requestAnimationFrame(pintar);
+    };
+    pintar();
+    v.onended = siguiente; // si el cursor sigue encima, no lo reactivamos: el bucle avanza
   }
 
   // Devuelve el cuadro si el punto está en su zona central; -1 si está en el borde o afuera.
