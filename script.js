@@ -120,7 +120,7 @@
       setTimeout(() => { if (!prev.classList.contains('on')) pv.currentTime = 0; }, 900);
     }
     actual = i;
-    const t = tiles[i], v = t.querySelector('video'), bar = t.querySelector('.bar i');
+    const t = tiles[i], v = t.querySelector('video');
     t.classList.add('on'); t.parentElement.classList.add('on');
     v.preload = 'auto';
     try { v.currentTime = 0; } catch (e) {}
@@ -139,12 +139,6 @@
       clearTimeout(vigia); vigia = setTimeout(() => { if (actual === i && (v.paused || v.currentTime === 0)) usarReloj(); }, 1500);
     }
     v.onerror = usarReloj;
-    cancelAnimationFrame(raf);
-    const pintar = () => {
-      const p = sinVideo ? (performance.now() - inicio) / DURACION_SIN_VIDEO : (v.duration ? v.currentTime / v.duration : 0);
-      bar.style.width = Math.min(100, p * 100) + '%'; raf = requestAnimationFrame(pintar);
-    };
-    pintar();
     v.onended = siguiente; // si el cursor sigue encima, no lo reactivamos: el bucle avanza
   }
 

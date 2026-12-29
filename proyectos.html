@@ -140,6 +140,8 @@
   };
   const clave = new URLSearchParams(location.search).get('c') || 'bodas';
   const ap = APARTADOS[clave] || APARTADOS['bodas'];
+  // Foto de arriba: cada apartado puede tener la suya (campo "portada"); si no tiene, usa la general.
+  if (ap.portada) document.querySelector('.banner img').src = ap.portada;
   const proyectos = ap.proyectos;
   document.getElementById('titulo').textContent = ap.titulo;
     document.title = ap.titulo + ' · Raúl Rivera';
