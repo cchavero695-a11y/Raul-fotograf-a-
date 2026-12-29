@@ -105,9 +105,9 @@ button.pill{border:0;font-family:inherit;cursor:pointer}
 .tile{position:relative;flex:1 1 0;min-width:0;margin:0;border-radius:16px;overflow:hidden;background:var(--ph);transition:flex-grow var(--t) var(--ease)}
 .loop .lrow:nth-child(1) .tile.on{flex-grow:2.3}
 .loop .lrow:nth-child(2) .tile.on{flex-grow:4.6}
-.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter var(--t) var(--ease)}
+.tile video,.tile img.foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.2s cubic-bezier(.16,1,.3,1),filter var(--t) var(--ease)}
 .tile:not(.on) video{filter:saturate(.75) brightness(.92)}
-.tile.on video{transform:scale(1)}
+.tile.on video,.tile.on img.foto{transform:scale(1)}
 /* título centrado de cada proyecto, estilo "EKON STUDIO®" */
 .tile{container-type:inline-size;cursor:pointer}
 .ttl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.28em;margin:0;padding:0 6%;pointer-events:none;

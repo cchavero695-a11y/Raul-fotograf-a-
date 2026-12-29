@@ -109,6 +109,7 @@
   let actual = -1, raf = 0, visible = true;
   let bloqueado = -1;     // cuadro que no se puede volver a activar hasta que el puntero salga de él
   let candidato = -1, timer = 0, reserva = 0, vigia = 0;
+  const DURACION_FOTO = 4000;      // ms que se queda un cuadro que tiene foto en vez de video
   const DURACION_SIN_VIDEO = 4000; // ms por cuadro cuando el video no se puede reproducir
 
   function activar(i) {
@@ -116,12 +117,17 @@
     if (actual >= 0 && actual !== i) {
       const prev = tiles[actual], pv = prev.querySelector('video');
       prev.classList.remove('on'); prev.parentElement.classList.remove('on');
-      pv.pause(); pv.onended = null;
-      setTimeout(() => { if (!prev.classList.contains('on')) pv.currentTime = 0; }, 900);
+      if (pv) { pv.pause(); pv.onended = null;
+        setTimeout(() => { if (!prev.classList.contains('on')) pv.currentTime = 0; }, 900); }
     }
     actual = i;
     const t = tiles[i], v = t.querySelector('video');
     t.classList.add('on'); t.parentElement.classList.add('on');
+    clearTimeout(reserva);
+    if (!v) { // cuadro con foto: se queda el mismo tiempo que un video y pasa al siguiente
+      reserva = setTimeout(() => { if (actual !== i) return; bloqueado = i; activar((i + 1) % tiles.length); }, DURACION_FOTO);
+      return;
+    }
     v.preload = 'auto';
     try { v.currentTime = 0; } catch (e) {}
     clearTimeout(reserva);
