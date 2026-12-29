@@ -48,6 +48,8 @@
   /* abierto */
   .vis.open .vcol{border-color:transparent}
   .vis.open .vcol .t{opacity:0}
+  .vcol .t small{font-size:.78em;opacity:.65;letter-spacing:.03em}
+  .vname small{display:block;margin-top:10px;font-size:.3em;letter-spacing:.06em;opacity:.85}
   .vis.open .brand,.vis.open .hl,.vis.open .hl h2{color:#fff}
   .vis.open .sub{color:rgba(255,255,255,.75)}
   .vis.open .vbtn:hover{background:#fff;color:var(--ink)}
@@ -105,11 +107,6 @@
   <main>
     <section class="head"><h1 id="titulo">Proyectos</h1></section>
     <section class="vis" id="vis" aria-label="Proyectos">
-      <div class="vtxt">
-        <div class="brand">Raúl Rivera</div>
-        <div class="sub" id="sub">Fotografía</div>
-        <div class="hl"><h2 id="hl">Momentos que se quedan<br>para siempre</h2><button class="vbtn" id="vbtn" type="button">Ver proyecto</button></div>
-      </div>
       <div class="vcols" id="vcols"></div>
       <div class="vopen" id="vopen" aria-hidden="true">
         <button class="vclose" id="vclose" type="button" aria-label="Cerrar proyecto">×</button>
@@ -132,22 +129,21 @@
     { src: 'img/proyectos/foto2.webp', pos: '50% 24%' },
     { src: 'img/proyectos/foto3.webp', pos: '60% 42%' }
   ];
-  const DESC = '[Breve descripción del proyecto: el lugar, la fecha y lo que se vivió ese día.]';
-  const muestra = () => [1, 2, 3, 4].map(n => ({ nombre: 'Proyecto 0' + n, desc: DESC }));
+  /* Proyectos de muestra: persona (a quién se fotografió) y lugar. Reemplazar por los reales. */
+  const P = (persona, lugar) => ({ persona, lugar, desc: 'Sesión de ' + persona + ' en ' + lugar + '. [Breve descripción: la fecha y lo que se vivió ese día.]' });
   const APARTADOS = {
-    'bodas':           { titulo: 'Bodas',           sub: 'Fotografía de bodas' },
-    'pre-boda':        { titulo: 'Pre-boda',        sub: 'Sesiones pre-boda' },
-    'post-boda':       { titulo: 'Post boda',       sub: 'Sesiones post boda' },
-    'pedidas-de-mano': { titulo: 'Pedidas de mano', sub: 'Pedidas de mano' },
-    'podcast':         { titulo: 'Podcast',         sub: 'Grabación de podcast' },
-    'otros-eventos':   { titulo: 'Otros eventos',   sub: 'Otros eventos' }
+    'bodas':           { titulo: 'Bodas',           proyectos: [P('Ana y Luis', 'Los Cabos'), P('Sofía y Martín', 'San José del Cabo'), P('Valeria y Diego', 'Todos Santos'), P('Camila y Andrés', 'La Paz')] },
+    'pre-boda':        { titulo: 'Pre-boda',        proyectos: [P('Lucía y Tomás', 'Playa El Médano'), P('Paula y Nicolás', 'El Arco'), P('Julieta y Bruno', 'Cerritos'), P('Mía y Santiago', 'Cabo Pulmo')] },
+    'post-boda':       { titulo: 'Post boda',       proyectos: [P('Renata y Joaquín', 'Playa del Amor'), P('Elena y Pablo', 'Todos Santos'), P('Clara y Mateo', 'Pescadero'), P('Inés y Rodrigo', 'Balandra')] },
+    'pedidas-de-mano': { titulo: 'Pedidas de mano', proyectos: [P('Martina y Facundo', 'Playa Santa María'), P('Abril y Lucas', 'Chileno Bay'), P('Emma y Gonzalo', 'Cabo San Lucas'), P('Olivia y Franco', 'Palmilla')] },
+    'podcast':         { titulo: 'Podcast',         proyectos: [P('Carlos Méndez', 'Estudio Cabo'), P('Laura Ríos', 'La Paz'), P('Diego Torres', 'San José del Cabo'), P('Marina Vega', 'Estudio Pacífico')] },
+    'otros-eventos':   { titulo: 'Otros eventos',   proyectos: [P('Familia Herrera', 'Todos Santos'), P('Graduación 2026', 'La Paz'), P('Cumpleaños de Sofi', 'Cabo San Lucas'), P('Evento Marea', 'El Médano')] }
   };
   const clave = new URLSearchParams(location.search).get('c') || 'bodas';
   const ap = APARTADOS[clave] || APARTADOS['bodas'];
-  const proyectos = ap.proyectos || muestra();
+  const proyectos = ap.proyectos;
   document.getElementById('titulo').textContent = ap.titulo;
-  document.getElementById('sub').textContent = ap.sub;
-  document.title = ap.titulo + ' · Raúl Rivera';
+    document.title = ap.titulo + ' · Raúl Rivera';
 
   // Reparte las fotos al azar
   const mezcla = FOTOS.slice().sort(() => Math.random() - .5);
@@ -159,8 +155,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   cols.innerHTML = proyectos.map((p, i) => {
-    const [a, b] = p.nombre.split(' ');
-    return '<div class="vcol" data-i="' + i + '" role="button" tabindex="0" aria-label="Abrir ' + esc(p.nombre) + '"><span class="t">' + esc(a) + '<br>' + esc(b || '') + '</span></div>';
+    return '<div class="vcol" data-i="' + i + '" role="button" tabindex="0" aria-label="Abrir ' + esc(p.persona + ', ' + p.lugar) + '"><span class="t">' + esc(p.persona) + '<br><small>' + esc(p.lugar) + '</small></span></div>';
   }).join('');
   // Escenario de las fotos: ocupa el área de las columnas (en celular, solo la parte de las filas)
   const stage = document.createElement('div'); stage.className = 'vstage';
@@ -197,13 +192,13 @@
   }
   function abrir(i) {
     abierto = i; sobre = i; const p = proyectos[i];
-    document.getElementById('vname').textContent = p.nombre;
+    document.getElementById('vname').innerHTML = esc(p.persona) + '<small>' + esc(p.lugar) + '</small>';
     document.getElementById('vdesc').textContent = p.desc;
     document.querySelector('#thumb img').src = p.extra.src;
     document.getElementById('vopen').setAttribute('aria-hidden', 'false');
     vis.classList.add('open'); pintar();
     const more = document.getElementById('more');
-    document.getElementById('mtitle').textContent = p.nombre;
+    document.getElementById('mtitle').textContent = p.persona + ' · ' + p.lugar;
     document.getElementById('mfotos').innerHTML = [p.foto].concat(FOTOS.filter(f => f !== p.foto)).map((f, k) => '<img src="' + esc(f.src) + '" alt="" loading="lazy" style="object-position:' + f.pos + ';animation-delay:' + (k * .08) + 's">').join('');
     more.classList.add('on');
   }
@@ -235,7 +230,6 @@
   });
   cols.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.vcol')) { e.preventDefault(); abrir(+e.target.dataset.i); } });
   document.getElementById('vclose').addEventListener('click', cerrar);
-  document.getElementById('vbtn').addEventListener('click', () => abierto >= 0 ? document.getElementById('more').scrollIntoView({ behavior: 'smooth' }) : abrir(sobre >= 0 ? sobre : 0));
   document.getElementById('vdown').addEventListener('click', () => document.getElementById('more').scrollIntoView({ behavior: 'smooth' }));
   addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
   movil.addEventListener?.('change', pintar);

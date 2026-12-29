@@ -171,3 +171,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;paddin
 .current:focus{border-color:var(--ink)}
 .labels a{color:inherit;text-decoration:none}
 .labels a:hover{color:var(--mid)}
+
+/* mosaico con fotos y videos: entran como cortina al aparecer (igual que los proyectos) */
+.ph.cort img,.ph.cort video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.77,0,.18,1)}
+.ph.cort{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1)}
+.m-col:nth-child(even) .ph.cort:nth-child(odd),.m-col:nth-child(odd) .ph.cort:nth-child(even){clip-path:inset(100% 0 0 0)}
+.ph.cort.in{clip-path:inset(0 0 0 0)!important}
+.ph.cort:hover img,.ph.cort:hover video{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){.ph.cort{clip-path:none!important}}

@@ -176,3 +176,13 @@
   }
   activar(0);
 })();
+
+/* Mosaico: cada foto o video se descubre como cortina cuando entra en pantalla */
+(() => {
+  // Se observa la columna (no la foto): la foto recortada mide cero y nunca "entraría" en pantalla.
+  const grupos = [...new Set([...document.querySelectorAll('.ph.cort')].map(c => c.parentElement))];
+  const abrir = g => g.querySelectorAll('.ph.cort').forEach((c, k) => setTimeout(() => c.classList.add('in'), k * 140));
+  if (!('IntersectionObserver' in window)) { grupos.forEach(abrir); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { abrir(e.target); io.unobserve(e.target); } }), { threshold: 0.15 });
+  grupos.forEach(g => io.observe(g));
+})();
